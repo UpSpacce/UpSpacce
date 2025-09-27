@@ -5,7 +5,7 @@ import { getAllContent } from '../lib/cms';
 // Use an environment variable for the base URL, with a fallback for development.
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.qspace.com';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static pages
   const staticRoutes = [
     '', // Home page
@@ -33,24 +33,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Content pages from all categories
-  const contentPages = categories.flatMap(category => {
+  const contentPagesArr = await Promise.all(categories.map(async (category) => {
     try {
-      // Correctly fetch content for each specific category
-      const categoryContent = getAllContent(category.slug);
-
-      return categoryContent.map(post => {
+      // Use content directory path and category slug
+      const dir = `content/${category.slug}`;
+      const categoryContent = await getAllContent(dir, category.slug);
+      return categoryContent.map((post: any) => {
+        const fm = post.frontMatter || {};
         return {
           url: `${baseUrl}/${category.slug}/${post.slug}`,
-          lastModified: post.frontMatter.date ? new Date(post.frontMatter.date) : new Date(),
+          lastModified: fm.date ? new Date(fm.date) : new Date(),
           changeFrequency: 'monthly' as const,
           priority: 0.7,
         };
       });
     } catch (error) {
       console.error(`Error fetching content for category: ${category.slug}`, error);
-      return []; // Return an empty array to continue generating the sitemap
+      return [];
     }
-  });
+  }));
+  const contentPages = contentPagesArr.flat();
 
   return [...staticPages, ...categoryPages, ...contentPages];
 }

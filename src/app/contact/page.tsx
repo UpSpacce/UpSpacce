@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { contactInfo } from '@/src/config/site-config';
 
 export default function Contact() {

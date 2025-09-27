@@ -16,7 +16,7 @@ export default async function CategoryPage({ params }: Params) {
   const matchedCategory = categories.find((cat) => cat.slug === category);
   if (!matchedCategory) return notFound();
 
-  const posts = await getAllPostsInCategory(matchedCategory.folder);
+  const posts = await getAllPostsInCategory(matchedCategory.slug);
 
   return (
     <div className="min-h-screen">
@@ -60,74 +60,75 @@ export default async function CategoryPage({ params }: Params) {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {posts.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/${category}/${post.slug}`}
-                  className="group"
-                >
-                  <article className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden transform hover:-translate-y-2">
-                    {(post.frontMatter.featured_image || post.frontMatter.cover_image) && (
-                      <div className="aspect-video overflow-hidden">
-                        <img
-                          src={post.frontMatter.featured_image || post.frontMatter.cover_image}
-                          alt={post.frontMatter.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                    )}
-                    
-                    <div className="p-6">
-                      <div className="flex items-center text-sm text-gray-500 mb-3">
-                        {post.frontMatter.date && (
-                          <span>{new Date(post.frontMatter.date).toLocaleDateString()}</span>
-                        )}
-                        {(post.frontMatter.duration || post.frontMatter.reading_time) && (
-                          <>
-                            <span className="mx-2">•</span>
-                            <span>{post.frontMatter.duration || post.frontMatter.reading_time}</span>
-                          </>
-                        )}
-                      </div>
-                      
-                      <h2 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
-                        {post.frontMatter.title}
-                      </h2>
-                      
-                      {post.frontMatter.description && (
-                        <p className="text-gray-600 mb-4 line-clamp-3">
-                          {post.frontMatter.description}
-                        </p>
-                      )}
-                      
-                      {post.frontMatter.tags && (
-                        <div className="flex flex-wrap gap-2 mb-4">
-                          {post.frontMatter.tags.slice(0, 3).map((tag: string) => (
-                            <span
-                              key={tag}
-                              className="px-3 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
-                            >
-                              {tag}
-                            </span>
-                          ))}
+              {posts.map((post) => {
+                const fm = post.frontMatter || {};
+                return (
+                  <Link
+                    key={post.slug}
+                    href={`/${category}/${post.slug}`}
+                    className="group"
+                  >
+                    <article className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden transform hover:-translate-y-2">
+                      {(fm.featured_image || fm.cover_image) && (
+                        <div className="aspect-video overflow-hidden">
+                          <img
+                            src={fm.featured_image || fm.cover_image}
+                            alt={fm.title || "Post image"}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
                         </div>
                       )}
-                      
-                      <div className="flex items-center justify-between">
-                        {post.frontMatter.author && (
-                          <span className="text-sm text-gray-500">
-                            By {post.frontMatter.author}
+                      <div className="p-6">
+                        <div className="flex items-center text-sm text-gray-500 mb-3">
+                          {fm.date && (
+                            <span>{new Date(fm.date).toLocaleDateString()}</span>
+                          )}
+                          {(fm.duration || fm.reading_time) && (
+                            <>
+                              <span className="mx-2">•</span>
+                              <span>{fm.duration || fm.reading_time}</span>
+                            </>
+                          )}
+                        </div>
+                        <>
+                          {fm.title && (
+                            <h2 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
+                              {fm.title}
+                            </h2>
+                          )}
+                          {fm.description && (
+                            <p className="text-gray-600 mb-4 line-clamp-3">
+                              {fm.description}
+                            </p>
+                          )}
+                          {Array.isArray(fm.tags) && fm.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {fm.tags.slice(0, 3).map((tag: string) => (
+                                <span
+                                  key={tag}
+                                  className="px-3 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                        <div className="flex items-center justify-between">
+                          {fm.author && (
+                            <span className="text-sm text-gray-500">
+                              By {fm.author}
+                            </span>
+                          )}
+                          <span className="text-blue-600 font-semibold group-hover:text-blue-700">
+                            Read more →
                           </span>
-                        )}
-                        
-                        <span className="text-blue-600 font-semibold group-hover:text-blue-700">
-                          Read more →
-                        </span>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                </Link>
-              ))}
+                    </article>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>

@@ -10,6 +10,11 @@
   NEXT_PUBLIC_SITE_URL = "https://your-site-name.netlify.app"
 
 [[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+[[redirects]]
   from = "/admin/*"
   to = "/admin/index.html"
   status = 200

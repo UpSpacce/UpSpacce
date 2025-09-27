@@ -77,3 +77,4 @@ pids
 # Keep your logo file as a committed file if you want to.
 # If you don't want to, you can add it here.
 # generated-icon.png
+/generated/prisma

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Poppins, Roboto } from "next/font/google";
 import "./globals.css";
+
 import Header from "@/src/components/Header";
 import Footer from "@/src/components/Footer";
 import LiveChat from "@/src/components/LiveChat";
 import { getCategories } from "@/src/lib/cms"; // <<-- CORRECTED IMPORT PATH
+import SessionClientProvider from "@/src/components/SessionClientProvider";
 
 // Define font variables
 const headingFont = Poppins({
@@ -52,13 +54,15 @@ export default async function RootLayout({
   return (
     <html lang="en" className={`${headingFont.variable} ${bodyFont.variable}`}>
       <body className="antialiased min-h-screen flex flex-col">
-        {/* Pass the fetched categories to the Header component */}
-        <Header categories={categories} />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <LiveChat />
+        <SessionClientProvider>
+          {/* Pass the fetched categories to the Header component */}
+          <Header categories={categories} />
+          <main className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <LiveChat />
+        </SessionClientProvider>
       </body>
     </html>
   );

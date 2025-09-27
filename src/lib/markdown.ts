@@ -182,6 +182,9 @@ export function getAllPosts(): (Omit<Post, "content" | "mdxContent"> & { categor
 
 // Get all content from a category, specifically for nested year/month structure
 export function getAllPostsInCategory(category: string) {
+  if (!category || typeof category !== 'string') {
+    return [];
+  }
   try {
     const categoryPath = path.join(contentDirectory, category);
 
